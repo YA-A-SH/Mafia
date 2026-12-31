@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ROLES, TEAMS, SPECIALS } from "./game/roles.js";
 import * as G from "./game/engine.js";
 
-const KEY = "mafia-game",
-  NIGHT_SECONDS = 10;
+const KEY = "mafia-game";
 const img = (n) => `/img/${n}.webp`;
 const WIN = {
   town: "فازت المدينة",
@@ -15,12 +14,13 @@ const WIN = {
 const Btn = (p) => <button className="btn" {...p} />;
 
 function Screen({ title, children, onBack, className = "" }) {
+  const [confirmBack, setConfirmBack] = useState(false);
   return (
     <main className={`screen ${className}`}>
       {onBack && (
         <button
           className="back-btn"
-          onClick={onBack}
+          onClick={() => setConfirmBack(true)}
           aria-label="العودة للقائمة الرئيسية"
         >
           ⌂ <span>القائمة الرئيسية</span>
@@ -28,6 +28,24 @@ function Screen({ title, children, onBack, className = "" }) {
       )}
       {title && <h1>{title}</h1>}
       {children}
+      {confirmBack && (
+        <div className="popup exit-popup">
+          <div>
+            <span className="popup-icon">⚠</span>
+            <h2>العودة للقائمة الرئيسية؟</h2>
+            <p>هل أنت متأكد؟ يمكنك متابعة المباراة لاحقاً.</p>
+            <div className="exit-actions">
+              <button
+                className="secondary-btn"
+                onClick={() => setConfirmBack(false)}
+              >
+                إلغاء
+              </button>
+              <Btn onClick={onBack}>نعم، اخرج</Btn>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
@@ -73,7 +91,7 @@ function Hold({
       }}
     >
       {children}
-      <span className="hold-hint">{seconds} ثوانٍ</span>
+      <span className="hold-hint">اضغط {seconds} ثانية</span>
     </button>
   );
 }
@@ -144,16 +162,9 @@ function Reveal({ p, mates, next, onBack }) {
 }
 
 function Night({ s, p, set, next, onBack }) {
-  const [left, setLeft] = useState(NIGHT_SECONDS);
   const [a, setA] = useState(s.actions[p.id] || {});
   const [popup, setPopup] = useState(null),
     [done, setDone] = useState(false);
-  useEffect(() => {
-    if (left > 0) {
-      const t = setTimeout(() => setLeft(left - 1), 1000);
-      return () => clearTimeout(t);
-    }
-  }, [left]);
   const mafia = G.team(p) === "mafia",
     forced = G.forcedBy(s);
   const names = (id) => s.players[id].name;
@@ -218,12 +229,14 @@ function Night({ s, p, set, next, onBack }) {
             ))}
             <section className="action-section">
               <h2>اختر ضحية المافيا</h2>
-              <p className="subtle">اضغط باستمرار 3 ثوانٍ لاختيار الضحية.</p>
+              <p className="subtle">
+                اضغط على اسم الضحية لمدة ثانية ونصف لاختيارها.
+              </p>
               <div className="list">
                 {list.map((t) => (
                   <div className="target-wrap" key={t.id}>
                     <Hold
-                      seconds={3}
+                      seconds={1.5}
                       className={a.kill === t.id ? "sel" : ""}
                       onDone={() => setA({ ...a, kill: t.id, force: false })}
                     >
@@ -242,11 +255,11 @@ function Night({ s, p, set, next, onBack }) {
                   قرار استثنائي: فرض اختيارك على المافيا مرة واحدة في المباراة.
                 </p>
                 <Hold
-                  seconds={5}
+                  seconds={2.5}
                   className="force-hold"
                   onDone={() => setA({ ...a, force: true })}
                 >
-                  اضغط 5 ثوانٍ لتأكيد القتل الإجباري
+                  اضغط ثانيتين ونصف لتأكيد القتل الإجباري
                 </Hold>
                 {a.force && (
                   <strong className="warn">تم تفعيل القتل الإجباري</strong>
@@ -255,7 +268,8 @@ function Night({ s, p, set, next, onBack }) {
             )}
           </>
         )}
-        {p.role === "silencer" && pick("target", "اختر من ستُسكته")}
+        {p.role === "silencer" &&
+          pick("target", "اختر من ستُسكته — اضغط ثانية ونصف", 1.5)}
       </>
     );
     ready =
@@ -266,7 +280,7 @@ function Night({ s, p, set, next, onBack }) {
       <p className="notice">انتهى تحقيقك.</p>
     ) : (
       <>
-        {pick("target", "مع من تحقق؟")}
+        {pick("target", "مع من تحقق؟ اضغط ثانية ونصف للاختيار", 1.5)}
         <Btn
           disabled={a.target == null}
           onClick={() => {
@@ -293,19 +307,19 @@ function Night({ s, p, set, next, onBack }) {
     (p.role === "killer" && G.killerActs(s))
   ) {
     const labels = {
-      doctor: "من ستعالج؟ اضغط على الاسم 3 ثوانٍ",
-      bodyguard: "من ستحمي؟",
-      watcher: "من ستراقب؟",
-      killer: "من ستقتل؟",
+      doctor: "من ستعالج؟ اضغط ثانية ونصف على الاسم",
+      bodyguard: "من ستحمي؟ اضغط ثانية ونصف على الاسم",
+      watcher: "من ستراقب؟ اضغط ثانية ونصف على الاسم",
+      killer: "من ستقتل؟ اضغط ثانية ونصف على الاسم",
     };
-    body = pick("target", labels[p.role], p.role === "doctor" ? 3 : 0);
+    body = pick("target", labels[p.role], 1.5);
     ready = a.target != null || !list.length;
   } else {
     body = (
       <div className="citizen-action">
-        <p>اضغط باستمرار على الدائرة لمدة 5 ثوانٍ لإنهاء دورك.</p>
+        <p>اضغط باستمرار على الدائرة لمدة 3 ثوانٍ لإنهاء دورك.</p>
         <Hold
-          seconds={5}
+          seconds={3}
           className={`orb ${done ? "orb-done" : ""}`}
           onDone={() => setDone(true)}
         >
@@ -317,15 +331,12 @@ function Night({ s, p, set, next, onBack }) {
   }
   return (
     <Screen title={`${p.name}، ${ROLES[p.role].name}`} onBack={onBack}>
-      <div className="night-clock">
-        باقي على انتهاء وقت الاختيار <b>{left}</b> ثانية
-      </div>
       {body}
       <Btn
-        disabled={!ready || left > 0}
+        disabled={!ready}
         onClick={() => next(p.role === "detective" ? s.actions[p.id] : a)}
       >
-        {left > 0 ? `انتظر ${left} ثانية` : "التالي"}
+        التالي
       </Btn>
       {popup && (
         <div className="popup">
@@ -428,7 +439,11 @@ function Setup({ start, onBack }) {
               setSp(sp.includes(k) ? sp.filter((x) => x !== k) : [...sp, k])
             }
           >
-            <img src={img(k)} alt={ROLES[k].name} />
+            <img
+              className={k === "detective" ? "role-detective-image" : ""}
+              src={img(k)}
+              alt={ROLES[k].name}
+            />
             <strong>{ROLES[k].name}</strong>
             <small>
               {TEAMS[ROLES[k].team]}: {ROLES[k].desc}
@@ -446,14 +461,18 @@ function Setup({ start, onBack }) {
 
 function Vote({ s, p, living, onConfirm, onBack }) {
   const [selected, setSelected] = useState(null);
-  const tally = Object.values(s.votes).reduce((counts, targetId) => {
-    counts[targetId] = (counts[targetId] || 0) + 1;
-    return counts;
-  }, {});
+  const tally = Object.entries(s.votes).reduce(
+    (counts, [voterId, targetId]) => {
+      const weight = s.players[voterId].role === "elder" ? 2 : 1;
+      counts[targetId] = (counts[targetId] || 0) + weight;
+      return counts;
+    },
+    {},
+  );
   return (
     <Screen title="صوّت ضد من؟" onBack={onBack}>
       <p className="subtle">
-        اضغط باستمرار على اسم اللاعب لمدة ثانيتين لاختياره، ثم أكّد تصويتك.
+        اضغط باستمرار على اسم اللاعب لمدة 0.8 ثانية لاختياره، ثم أكّد تصويتك.
       </p>
       <div className="list vote-list">
         {living
@@ -461,7 +480,7 @@ function Vote({ s, p, living, onConfirm, onBack }) {
           .map((t) => (
             <div className="vote-target" key={t.id}>
               <Hold
-                seconds={2}
+                seconds={0.8}
                 className={selected === t.id ? "sel" : ""}
                 onDone={() => setSelected(t.id)}
               >
@@ -655,36 +674,31 @@ export default function App() {
     );
   }
   if (s.phase === "private") {
-    const p = living[s.turn];
-    if (!p)
+    const watcher = s.watched ? s.players[s.watched.id] : null;
+    if (!watcher)
       return (
-        <Screen title="انتهت الرسائل الخاصة" onBack={goHome}>
-          <Btn onClick={() => go("report")}>عرض النتائج</Btn>
-        </Screen>
+        <NightReport
+          s={s}
+          onBack={goHome}
+          next={() => go(s.winner ? "end" : "day")}
+        />
       );
-    const w = s.watched.id === p.id ? s.watched.roles : null;
     return (
-      <Handover key={`p${s.night}-${p.id}`} name={p.name} onBack={goHome}>
-        <Screen title="رسالتك الخاصة" onBack={goHome}>
+      <Handover
+        key={`p${s.night}-${watcher.id}`}
+        name={watcher.name}
+        onBack={goHome}
+      >
+        <Screen title="رسالة المراقب السرية" onBack={goHome}>
           <div className="private-message">
             <span>✉</span>
             <p>
-              {!w
-                ? "لا يوجد تقرير لك"
-                : w.length
-                  ? `الأدوار التي زارت هذا اللاعب: ${w.join(" – ")}`
-                  : "لم يزر هذا اللاعب أحد هذه الليلة"}
+              {s.watched.roles.length
+                ? `الأدوار التي زارت اللاعب الذي راقبته: ${s.watched.roles.join(" – ")}`
+                : "لم يزر اللاعب الذي راقبته أحد هذه الليلة"}
             </p>
           </div>
-          <Btn
-            onClick={() =>
-              s.turn + 1 < living.length
-                ? set({ ...s, turn: s.turn + 1 })
-                : go("report")
-            }
-          >
-            إخفاء والتالي
-          </Btn>
+          <Btn onClick={() => go("report")}>إخفاء الرسالة ومتابعة النتائج</Btn>
         </Screen>
       </Handover>
     );

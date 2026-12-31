@@ -855,3 +855,20 @@ input:focus {
     transform: perspective(700px) rotateY(0) scale(1);
   }
 }
+
+/* Requested interaction refinements */
+.exit-popup .exit-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+.exit-popup .exit-actions button {
+  min-width: 0;
+}
+.role-detective-image {
+  object-position: center 2px;
+}
+.hold-hint {
+  white-space: nowrap;
+}
