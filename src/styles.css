@@ -1,0 +1,26 @@
+:root{--red:#9d1520;--gold:#d7ad5b;--black:#0b0809;--ink:#f3e9dc;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--black);color:var(--ink);font-family:Cairo,sans-serif;text-align:center}
+.home,.screen{max-width:480px;min-height:100dvh;margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 16px}
+.home{justify-content:flex-end;padding-bottom:8vh;background:url(../public/img/home.jpg) center top/cover}
+.screen{justify-content:center;background:radial-gradient(circle at top,#3a090e,var(--black) 65%);animation:in .4s}
+h1{color:var(--gold);font-size:1.5rem;margin:0}h2{font-size:1.1rem}
+button,input{font:inherit;color:inherit;background:#1a1012;border:1px solid #6b4a2a;border-radius:8px;padding:10px 16px}
+button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}button:disabled{opacity:.4}
+input{width:100%}.btn{width:100%;background:linear-gradient(#b91d2a,#66080f);border:2px solid var(--gold);font-weight:800}
+.sel{border:2px solid var(--gold);background:var(--red)}.warn{color:#ff7b72}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;min-width:260px}
+.count{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}.count span{display:flex;align-items:center;gap:10px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.roles button{padding:4px}.roles img{width:100%}.roles small{display:block}
+.card{position:relative;width:min(70vw,270px);aspect-ratio:188/297;overflow:hidden;border-radius:12px;touch-action:none}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover{transition:opacity .5s,transform .5s}.cover.gone{opacity:0;transform:translateY(-100%);pointer-events:none}
+.seal{width:200px;border-radius:12px}
+.hold{position:relative;overflow:hidden;touch-action:none}
+.hold::after{content:'';position:absolute;bottom:0;right:0;height:6px;width:0;background:var(--gold)}
+.holding::after{width:100%;transition:width var(--t) linear}
+.orb{width:150px;height:150px;border-radius:50%;background:var(--red)}.orb.holding{animation:pulse .8s infinite}
+.popup{position:fixed;inset:0;background:#000d;display:grid;place-items:center;padding:24px}
+.popup>div{border:2px solid var(--gold);border-radius:14px;padding:24px;background:var(--black);animation:in .5s}
+ul{list-style:none;padding:0}.news{border-block:1px solid var(--gold);padding:10px;animation:in .6s both}
+@keyframes in{from{opacity:0;transform:scale(.96)}}@keyframes pulse{50%{scale:1.08}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
