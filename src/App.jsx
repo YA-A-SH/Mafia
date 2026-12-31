@@ -446,6 +446,10 @@ function Setup({ start, onBack }) {
 
 function Vote({ s, p, living, onConfirm, onBack }) {
   const [selected, setSelected] = useState(null);
+  const tally = Object.values(s.votes).reduce((counts, targetId) => {
+    counts[targetId] = (counts[targetId] || 0) + 1;
+    return counts;
+  }, {});
   return (
     <Screen title="صوّت ضد من؟" onBack={onBack}>
       <p className="subtle">
@@ -455,14 +459,18 @@ function Vote({ s, p, living, onConfirm, onBack }) {
         {living
           .filter((t) => t.id !== p.id)
           .map((t) => (
-            <Hold
-              key={t.id}
-              seconds={2}
-              className={selected === t.id ? "sel" : ""}
-              onDone={() => setSelected(t.id)}
-            >
-              {t.name}
-            </Hold>
+            <div className="vote-target" key={t.id}>
+              <Hold
+                seconds={2}
+                className={selected === t.id ? "sel" : ""}
+                onDone={() => setSelected(t.id)}
+              >
+                {t.name}
+              </Hold>
+              <span className="vote-count">
+                {tally[t.id] || 0} {tally[t.id] === 1 ? "صوت" : "أصوات"} حالياً
+              </span>
+            </div>
           ))}
       </div>
       {selected != null && (
@@ -762,10 +770,36 @@ export default function App() {
         {Object.entries(v.tally).map(([id, c]) => (
           <div key={id}>
             <span>{s.players[id].name}</span>
-            <strong>{c} صوت</strong>
+            <strong>
+              {c} {c === 1 ? "صوت" : "أصوات"}
+            </strong>
           </div>
         ))}
       </div>
+      {v.tie ? (
+        <div className="vote-tie-message">
+          <span>⚖</span>
+          <strong>لم يخرج أي لاعب</strong>
+          <p>تساوت الأصوات بين أكثر من لاعب.</p>
+        </div>
+      ) : (
+        <div className="revealed-vote-card">
+          <p className="revealed-card-caption">تم كشف هوية اللاعب الذي خرج</p>
+          <div className="revealed-card-image">
+            <img
+              src={img(s.players[v.out].role)}
+              alt={ROLES[s.players[v.out].role].name}
+            />
+          </div>
+          <h2>{s.players[v.out].name}</h2>
+          <strong className="revealed-role-name">
+            {ROLES[s.players[v.out].role].name}
+          </strong>
+          <span className="team-pill">
+            الفريق: {TEAMS[G.team(s.players[v.out])]}
+          </span>
+        </div>
+      )}
       {v.tie ? (
         <Btn
           onClick={() =>
