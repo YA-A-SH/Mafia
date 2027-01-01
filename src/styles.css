@@ -872,3 +872,20 @@ input:focus {
 .hold-hint {
   white-space: nowrap;
 }
+
+/* منع تحديد النصوص داخل اللعبة */
+* {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+button {
+  -webkit-touch-callout: none;
+}
